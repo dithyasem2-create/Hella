@@ -1,19 +1,29 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { YearGoal } from "../types";
+import { formatReadableDate, getWindowEndDate } from "../utils/dates";
 import { makeId } from "../utils/storage";
 import { RansomTitle } from "../components/RansomTitle";
 import { WashiCard } from "../components/WashiCard";
+import { VirtualList } from "../components/VirtualList";
 
 interface YearPageProps {
+  startDate: string;
+  yearLabel: string;
   goals: YearGoal[];
   onChangeGoals: (goals: YearGoal[]) => void;
 }
 
-export const YearPage: React.FC<YearPageProps> = ({ goals, onChangeGoals }) => {
+export const YearPage: React.FC<YearPageProps> = React.memo(({
+  startDate,
+  yearLabel,
+  goals,
+  onChangeGoals,
+}) => {
   const [goalText, setGoalText] = useState("");
 
-  const doneCount = goals.filter((g) => g.done).length;
+  const doneCount = useMemo(() => goals.filter((g) => g.done).length, [goals]);
+  const endDate = useMemo(() => getWindowEndDate(startDate), [startDate]);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,14 +46,14 @@ export const YearPage: React.FC<YearPageProps> = ({ goals, onChangeGoals }) => {
   return (
     <div className="space-y-6">
       <header>
-        <RansomTitle text="Year 2027" />
+        <RansomTitle text={`Year ${yearLabel}`} />
         <p className="font-hand text-xl text-[var(--text-muted)] mt-1">
-          big dreams, gentle milestones, and things you want to make happen
+          {formatReadableDate(startDate)} – {formatReadableDate(endDate)} · big dreams, gentle milestones, and things you want to make happen
         </p>
       </header>
 
       <WashiCard
-        title="2027 goals"
+        title={`${yearLabel} goals`}
         subtitle={`${doneCount} of ${goals.length} completed`}
         tapeColor="pink"
         tapeTilt="left"
@@ -53,8 +63,8 @@ export const YearPage: React.FC<YearPageProps> = ({ goals, onChangeGoals }) => {
             type="text"
             value={goalText}
             onChange={(e) => setGoalText(e.target.value)}
-            placeholder="add a 2027 goal..."
-            aria-label="Add a 2027 goal"
+            placeholder={`add a ${yearLabel} goal...`}
+            aria-label={`Add a ${yearLabel} goal`}
             className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-sm rounded-md bg-[var(--input-bg)] border border-[var(--border-paper)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60"
           />
           <button
@@ -73,12 +83,17 @@ export const YearPage: React.FC<YearPageProps> = ({ goals, onChangeGoals }) => {
 
         {goals.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)] py-4">
-            no 2027 goals added yet. add your first goal above.
+            no {yearLabel} goals added yet. add your first goal above.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--border-paper)]">
-            {goals.map((goal) => (
-              <li key={goal.id} className="flex items-center gap-2 py-2.5">
+          <VirtualList
+            items={goals}
+            getKey={(g) => g.id}
+            estimateRowHeight={64}
+            className="divide-y divide-[var(--border-paper)]"
+            itemClassName="flex items-center gap-2 py-2.5"
+            renderItem={(goal) => (
+              <>
                 <button
                   type="button"
                   onClick={() => handleToggle(goal.id)}
@@ -86,7 +101,7 @@ export const YearPage: React.FC<YearPageProps> = ({ goals, onChangeGoals }) => {
                   className="min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
                 >
                   <span
-                    className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                    className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
                       goal.done
                         ? "bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-primary-ink)]"
                         : "border-[var(--text-muted)]"
@@ -106,15 +121,15 @@ export const YearPage: React.FC<YearPageProps> = ({ goals, onChangeGoals }) => {
                   type="button"
                   onClick={() => handleDelete(goal.id)}
                   aria-label={`Delete goal ${goal.text}`}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[#ff4fa3] transition-colors shrink-0"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[#ff4fa3] shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
-              </li>
-            ))}
-          </ul>
+              </>
+            )}
+          />
         )}
       </WashiCard>
     </div>
   );
-};
+});

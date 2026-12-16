@@ -7,6 +7,7 @@ export type PageId =
   | "track"
   | "lists"
   | "hella"
+  | "money"
   | "drawer"
   | "wrapped"
   | "countdowns";
@@ -109,8 +110,46 @@ export interface PlacedSticker {
   rotation: number;
 }
 
+export type CurrencyCode =
+  | "INR"
+  | "USD"
+  | "EUR"
+  | "GBP"
+  | "AED"
+  | "SGD"
+  | "CAD"
+  | "AUD";
+
+export type MoneyDirection = "receive" | "give";
+
+export interface MoneyPayment {
+  id: string;
+  /** Positive integer in minor currency units (e.g., paise / cents) */
+  amountMinor: number;
+  date: string; // YYYY-MM-DD
+  createdAt: number;
+}
+
+export interface MoneyEntry {
+  id: string;
+  /** "receive" = they owe me, "give" = I owe them */
+  direction: MoneyDirection;
+  person: string;
+  /** Positive integer in minor currency units (e.g., paise / cents) */
+  amountMinor: number;
+  note: string;
+  date: string; // YYYY-MM-DD (date given/borrowed)
+  dueDate?: string; // optional YYYY-MM-DD
+  payments: MoneyPayment[];
+  settled: boolean;
+  settledAt?: string; // YYYY-MM-DD
+  createdAt: number;
+}
+
 export interface PlannerState {
   theme?: ThemeName;
+  startDate?: string; // YYYY-MM-DD (first day of the 365-day planner window)
+  currency?: CurrencyCode; // defaults to "INR"
   userName: string;
   themeFor2027: string;
   days: Record<string, DayData>;
@@ -119,5 +158,6 @@ export interface PlannerState {
   lists: Record<ListKey, ListEntry[]>;
   drawer: DrawerItem[];
   countdowns: CountdownItem[];
+  money: MoneyEntry[];
   stickers: Record<PageId, PlacedSticker[]>;
 }

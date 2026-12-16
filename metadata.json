@@ -1,6 +1,8 @@
 {
-  "name": "Dear Me",
-  "description": "A digital 2027 scrapbook planner and junk journal with themes, sticker stash, habit tracking, and AI planner chat.",
+  "name": "Plan It Hella",
+  "description": "A digital 365-day scrapbook planner and junk journal with themes, sticker stash, habit tracking, and money ledger.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

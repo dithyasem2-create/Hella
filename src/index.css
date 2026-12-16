@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+/* Metric-adjusted local fallbacks to minimize layout shift while Google Fonts swap in */
+@font-face {
+  font-family: "Special Elite Fallback";
+  src: local("Courier New"), local("Courier"), local("Liberation Mono"), local("DejaVu Sans Mono");
+  ascent-override: 84%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  size-adjust: 98%;
+}
+
+@font-face {
+  font-family: "Caveat Fallback";
+  src: local("Bradley Hand"), local("Segoe Print"), local("Chalkboard SE"), local("Arial");
+  ascent-override: 96%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+  size-adjust: 88%;
+}
+
 @layer base {
   :root,
   [data-theme="midnight"] {
@@ -25,7 +44,7 @@
     --accent-secondary-ink: #0d0a14;
     --input-bg: #100b1a;
     --ruled-line: rgba(203, 178, 255, 0.2);
-    --paper-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    --paper-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
   }
 
   [data-theme="lilac"] {
@@ -43,7 +62,7 @@
     --accent-secondary-ink: #fff7fc;
     --input-bg: #ffffff;
     --ruled-line: rgba(75, 29, 143, 0.18);
-    --paper-shadow: 0 3px 10px rgba(75, 29, 143, 0.1);
+    --paper-shadow: 0 2px 4px rgba(75, 29, 143, 0.08);
   }
 
   [data-theme="bubblegum"] {
@@ -61,13 +80,13 @@
     --accent-secondary-ink: #0d0a14;
     --input-bg: #ffffff;
     --ruled-line: rgba(123, 63, 228, 0.18);
-    --paper-shadow: 0 3px 10px rgba(75, 29, 143, 0.1);
+    --paper-shadow: 0 2px 4px rgba(75, 29, 143, 0.08);
   }
 
   html {
     background-color: var(--bg-page);
     color: var(--text-primary);
-    font-family: "Special Elite", monospace;
+    font-family: "Special Elite", "Special Elite Fallback", monospace;
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
     touch-action: pan-y;
@@ -76,7 +95,7 @@
   body {
     background-color: var(--bg-page);
     color: var(--text-primary);
-    font-family: "Special Elite", monospace;
+    font-family: "Special Elite", "Special Elite Fallback", monospace;
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
     overscroll-behavior-y: contain;
@@ -109,11 +128,29 @@
 }
 
 .font-hand {
-  font-family: "Caveat", cursive;
+  font-family: "Caveat", "Caveat Fallback", cursive;
 }
 
 .font-typewriter {
-  font-family: "Special Elite", monospace;
+  font-family: "Special Elite", "Special Elite Fallback", monospace;
+}
+
+.font-emoji {
+  font-family:
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol",
+    "Noto Color Emoji",
+    sans-serif;
+  font-variant-emoji: emoji;
+}
+
+[data-sticker-picker] .overflow-x-auto button,
+[data-track-scroll],
+[data-track-scroll] button,
+[data-tab-scroll],
+[data-tab-scroll] button {
+  touch-action: pan-x pan-y;
 }
 
 .grid-paper {
@@ -128,6 +165,11 @@
   background-color: var(--bg-paper);
   border: 1px solid var(--border-paper);
   box-shadow: var(--paper-shadow);
+  contain: layout style;
+}
+
+.paper-card.overdue-card {
+  border-left: 4px solid #ff4fa3;
 }
 
 .washi-tape {
@@ -156,7 +198,8 @@
 .sticky-note-pink {
   background-color: #ff4fa3;
   color: #0d0a14;
-  box-shadow: 0 10px 22px rgba(13, 10, 20, 0.3), 4px 4px 0 #4b1d8f;
+  box-shadow: 0 2px 6px rgba(13, 10, 20, 0.2), 4px 4px 0 #4b1d8f;
+  contain: layout style;
 }
 
 .lined-paper {
@@ -169,6 +212,16 @@
     var(--ruled-line) 32px
   );
   line-height: 32px;
+}
+
+.list-row-opt {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.card-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 .no-scrollbar::-webkit-scrollbar {

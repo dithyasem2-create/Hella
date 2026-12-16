@@ -1,21 +1,26 @@
-import React, { memo, useState } from "react";
-import { CalendarDays, LifeBuoy, MessageCircleHeart, Plus } from "lucide-react";
+import React, { memo, useEffect, useRef, useState } from "react";
+import { CalendarDays, LifeBuoy, Plus } from "lucide-react";
 
 interface BottomDockProps {
   onQuickAddTodo: (text: string) => void;
   onPlanMyWeek: () => void;
   onRescueToday: () => void;
-  onOpenChat: () => void;
 }
 
 export const BottomDock: React.FC<BottomDockProps> = memo(({
   onQuickAddTodo,
   onPlanMyWeek,
   onRescueToday,
-  onOpenChat,
 }) => {
   const [text, setText] = useState("");
   const [justAdded, setJustAdded] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,7 +29,11 @@ export const BottomDock: React.FC<BottomDockProps> = memo(({
     onQuickAddTodo(cleaned);
     setText("");
     setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1400);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setJustAdded(false);
+    }, 1400);
   };
 
   return (
@@ -34,7 +43,7 @@ export const BottomDock: React.FC<BottomDockProps> = memo(({
         paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
         paddingRight: "max(0.75rem, env(safe-area-inset-right))",
       }}
-      className="sticky bottom-0 z-30 bg-[var(--bg-binder)]/95 backdrop-blur-sm border-t border-[var(--border-paper)] sm:px-6 pt-2"
+      className="sticky bottom-0 z-30 bg-[var(--bg-binder)] border-t border-[var(--border-paper)] sm:px-6 pt-2"
     >
       <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5 flex-1 min-w-0">
@@ -76,18 +85,6 @@ export const BottomDock: React.FC<BottomDockProps> = memo(({
           >
             <LifeBuoy className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
             <span>rescue today</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenChat}
-            style={{
-              backgroundColor: "var(--accent-secondary)",
-              color: "var(--accent-secondary-ink)",
-            }}
-            className="min-h-[44px] px-3 py-1.5 rounded-md text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 hover:opacity-90"
-          >
-            <MessageCircleHeart className="w-3.5 h-3.5" />
-            <span>ask my planner</span>
           </button>
         </div>
       </div>

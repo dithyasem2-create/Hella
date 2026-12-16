@@ -2,16 +2,16 @@ import React, { memo, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   formatReadableDate,
-  getDayOfYear2027,
+  getCalendarDayOfYear,
   getWeekdayName,
-  MAX_DATE_2027,
-  MIN_DATE_2027,
-  shiftDate2027,
+  getWindowEndDate,
+  shiftDateInWindow,
 } from "../utils/dates";
 import { RansomTitle } from "../components/RansomTitle";
 import { WashiCard } from "../components/WashiCard";
 
 interface HellaPageProps {
+  startDate: string;
   selectedDate: string;
   onChangeDate: (dateKey: string) => void;
   diaryText: string;
@@ -42,6 +42,7 @@ const DAILY_PROMPTS = [
 ];
 
 export const HellaPage: React.FC<HellaPageProps> = memo(({
+  startDate,
   selectedDate,
   onChangeDate,
   diaryText,
@@ -92,8 +93,9 @@ export const HellaPage: React.FC<HellaPageProps> = memo(({
     }, 150);
   };
 
-  const dayNum = getDayOfYear2027(selectedDate);
-  const prompt = DAILY_PROMPTS[(dayNum - 1) % DAILY_PROMPTS.length];
+  const endDate = getWindowEndDate(startDate);
+  const { dayOfYear, daysInYear } = getCalendarDayOfYear(selectedDate);
+  const prompt = DAILY_PROMPTS[(dayOfYear - 1) % DAILY_PROMPTS.length];
   const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0;
 
   return (
@@ -109,10 +111,10 @@ export const HellaPage: React.FC<HellaPageProps> = memo(({
         <div className="flex items-center gap-1.5 bg-[var(--bg-paper)] border border-[var(--border-paper)] rounded-lg p-1 shadow-sm">
           <button
             type="button"
-            disabled={selectedDate <= MIN_DATE_2027}
+            disabled={selectedDate <= startDate}
             onClick={() => {
               flushDraft();
-              onChangeDate(shiftDate2027(selectedDate, -1));
+              onChangeDate(shiftDateInWindow(selectedDate, -1, startDate));
             }}
             aria-label="Previous diary day"
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md hover:bg-[var(--bg-paper-alt)] disabled:opacity-35"
@@ -120,14 +122,14 @@ export const HellaPage: React.FC<HellaPageProps> = memo(({
             <ChevronLeft className="w-5 h-5" />
           </button>
           <span className="px-2 text-xs font-bold tabular-nums whitespace-nowrap">
-            day {dayNum} / 365
+            day {dayOfYear} / {daysInYear}
           </span>
           <button
             type="button"
-            disabled={selectedDate >= MAX_DATE_2027}
+            disabled={selectedDate >= endDate}
             onClick={() => {
               flushDraft();
-              onChangeDate(shiftDate2027(selectedDate, 1));
+              onChangeDate(shiftDateInWindow(selectedDate, 1, startDate));
             }}
             aria-label="Next diary day"
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md hover:bg-[var(--bg-paper-alt)] disabled:opacity-35"
@@ -152,7 +154,7 @@ export const HellaPage: React.FC<HellaPageProps> = memo(({
           value={draft}
           onChange={(e) => handleChange(e.target.value)}
           onBlur={flushDraft}
-          placeholder="dear me..."
+          placeholder="write it all down..."
           aria-label={`Diary entry for ${formatReadableDate(selectedDate)}`}
           rows={12}
           className="lined-paper w-full min-h-[384px] px-3 py-1 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/55 rounded-md border border-[var(--border-paper)] resize-y focus:outline-none"

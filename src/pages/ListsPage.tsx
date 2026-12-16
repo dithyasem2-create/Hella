@@ -1,21 +1,24 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { ListEntry, ListKey } from "../types";
 import { ALL_LIST_KEYS, makeId } from "../utils/storage";
 import { RansomTitle } from "../components/RansomTitle";
 import { WashiCard } from "../components/WashiCard";
+import { VirtualList } from "../components/VirtualList";
 
 interface ListsPageProps {
   lists: Record<ListKey, ListEntry[]>;
   onUpdateList: (key: ListKey, items: ListEntry[]) => void;
 }
 
-export const ListsPage: React.FC<ListsPageProps> = ({ lists, onUpdateList }) => {
+const EMPTY_LIST: ListEntry[] = [];
+
+export const ListsPage: React.FC<ListsPageProps> = React.memo(({ lists, onUpdateList }) => {
   const [activeList, setActiveList] = useState<ListKey>("morning routine");
   const [itemText, setItemText] = useState("");
 
-  const items = lists[activeList] || [];
-  const doneCount = items.filter((i) => i.done).length;
+  const items = lists[activeList] || EMPTY_LIST;
+  const doneCount = useMemo(() => items.filter((i) => i.done).length, [items]);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +88,7 @@ export const ListsPage: React.FC<ListsPageProps> = ({ lists, onUpdateList }) => 
                   ? "var(--accent-primary)"
                   : "var(--border-paper)",
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-md border text-sm font-bold whitespace-nowrap transition-colors"
+              className="min-h-[44px] px-3.5 py-2 rounded-md border text-sm font-bold whitespace-nowrap"
             >
               <span>{key}</span>
               {count > 0 && (
@@ -141,9 +144,14 @@ export const ListsPage: React.FC<ListsPageProps> = ({ lists, onUpdateList }) => 
             nothing on your {activeList} yet.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--border-paper)]">
-            {items.map((item) => (
-              <li key={item.id} className="flex items-center gap-2 py-2">
+          <VirtualList
+            items={items}
+            getKey={(item) => item.id}
+            estimateRowHeight={60}
+            className="divide-y divide-[var(--border-paper)]"
+            itemClassName="flex items-center gap-2 py-2"
+            renderItem={(item) => (
+              <>
                 <button
                   type="button"
                   onClick={() => handleToggle(item.id)}
@@ -151,7 +159,7 @@ export const ListsPage: React.FC<ListsPageProps> = ({ lists, onUpdateList }) => 
                   className="min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
                 >
                   <span
-                    className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                    className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
                       item.done
                         ? "bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-primary-ink)]"
                         : "border-[var(--text-muted)]"
@@ -175,11 +183,11 @@ export const ListsPage: React.FC<ListsPageProps> = ({ lists, onUpdateList }) => 
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
-              </li>
-            ))}
-          </ul>
+              </>
+            )}
+          />
         )}
       </WashiCard>
     </div>
   );
-};
+});

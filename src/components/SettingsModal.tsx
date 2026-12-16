@@ -1,13 +1,24 @@
 import React, { useRef, useState } from "react";
 import { Download, Smartphone, Upload, X } from "lucide-react";
-import { PlannerState } from "../types";
-import { BackupSummary, parseBackupJson } from "../utils/storage";
+import { CurrencyCode, PlannerState } from "../types";
+import { BackupSummary, buildBackupPayload, parseBackupJson } from "../utils/storage";
+import { CURRENCY_OPTIONS, getCurrencyConfig } from "../utils/money";
 import { useOnlineStatus, usePWAInstall } from "../hooks/usePWAInstall";
+import {
+  formatReadableDate,
+  getQuickJan1DateKey,
+  getWindowEndDate,
+  isValidDateKey,
+} from "../utils/dates";
 
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
   state: PlannerState;
+  startDate: string;
+  onChangeStartDate: (dateKey: string) => void;
+  currency: CurrencyCode;
+  onChangeCurrency: (code: CurrencyCode) => void;
   lastSavedAt: number | null;
   storagePersisted: boolean | null;
   onRestoreBackup: (restored: PlannerState) => void;
@@ -26,10 +37,14 @@ function formatSavedTime(ts: number | null): string {
   }
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({
+export const SettingsModal: React.FC<SettingsModalProps> = React.memo(({
   open,
   onClose,
   state,
+  startDate,
+  onChangeStartDate,
+  currency,
+  onChangeCurrency,
   lastSavedAt,
   storagePersisted,
   onRestoreBackup,
@@ -53,12 +68,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleExport = () => {
     try {
-      const payload = {
-        app: "Dear Me",
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        data: state,
-      };
+      const payload = buildBackupPayload(state, startDate);
       const blob = new Blob([JSON.stringify(payload, null, 2)], {
         type: "application/json",
       });
@@ -66,7 +76,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const a = document.createElement("a");
       const todayStamp = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `dear-me-backup-${todayStamp}.json`;
+      a.download = `plan-it-hella-backup-${todayStamp}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -122,7 +132,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Settings and backup"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -151,15 +161,101 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        {/* Backup section */}
+        {/* Start date section */}
         <section className="space-y-3">
+          <h3 className="font-hand text-2xl font-bold leading-none">
+            planner start date
+          </h3>
+          <label
+            htmlFor="settings-start-date"
+            className="block text-xs text-[var(--text-muted)] leading-relaxed"
+          >
+            When does your planner start?
+          </label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              id="settings-start-date"
+              type="date"
+              value={startDate}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (isValidDateKey(val)) {
+                  onChangeStartDate(val);
+                  setStatusMessage({
+                    type: "ok",
+                    text: `Planner start date updated to ${formatReadableDate(val)}.`,
+                  });
+                }
+              }}
+              aria-label="When does your planner start?"
+              className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-sm rounded-md bg-[var(--input-bg)] border border-[var(--border-paper)] text-[var(--text-primary)]"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const jan1 = getQuickJan1DateKey();
+                onChangeStartDate(jan1);
+                setStatusMessage({
+                  type: "ok",
+                  text: `Planner start date updated to ${formatReadableDate(jan1)}.`,
+                });
+              }}
+              className="min-h-[44px] px-4 py-2 rounded-md border border-[var(--border-paper)] bg-[var(--bg-paper-alt)] font-bold text-sm hover:opacity-90 whitespace-nowrap"
+            >
+              Start on Jan 1
+            </button>
+          </div>
+          <p className="text-xs text-[var(--text-muted)] tabular-nums leading-relaxed">
+            active window: {formatReadableDate(startDate)} –{" "}
+            {formatReadableDate(getWindowEndDate(startDate))} (365 days).
+            changing this never deletes saved entries.
+          </p>
+        </section>
+
+        {/* Currency section */}
+        <section className="space-y-3 pt-3 border-t border-[var(--border-paper)]">
+          <h3 className="font-hand text-2xl font-bold leading-none">
+            currency
+          </h3>
+          <label
+            htmlFor="settings-currency"
+            className="block text-xs text-[var(--text-muted)] leading-relaxed"
+          >
+            Display currency for the Money ledger (defaults to Indian Rupee ₹).
+          </label>
+          <select
+            id="settings-currency"
+            value={currency}
+            onChange={(e) => {
+              const next = e.target.value as CurrencyCode;
+              onChangeCurrency(next);
+              const cfg = getCurrencyConfig(next);
+              setStatusMessage({
+                type: "ok",
+                text: `Currency updated to ${cfg.label}.`,
+              });
+            }}
+            aria-label="Display currency"
+            className="w-full min-h-[44px] px-3 py-2 text-sm rounded-md bg-[var(--input-bg)] border border-[var(--border-paper)] text-[var(--text-primary)]"
+          >
+            {CURRENCY_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </section>
+
+        {/* Backup section */}
+        <section className="space-y-3 pt-3 border-t border-[var(--border-paper)]">
           <h3 className="font-hand text-2xl font-bold leading-none">
             backup &amp; restore
           </h3>
           <p className="text-xs text-[var(--text-muted)] leading-relaxed">
             everything is stored locally on this device
             {storagePersisted === true ? " (persistent storage granted)" : ""}.
-            export a backup file anytime to move or safeguard your 2027 planner.
+            export a backup file anytime to move or safeguard your planner
+            (including your start date, currency, and money entries).
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -202,11 +298,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </p>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 This will replace your current planner data with{" "}
+                {pendingImport.summary.startDate
+                  ? `start date ${formatReadableDate(pendingImport.summary.startDate)}, `
+                  : ""}
                 {pendingImport.summary.daysCount} day records,{" "}
                 {pendingImport.summary.goalsCount} goals,{" "}
                 {pendingImport.summary.habitsCount} habits,{" "}
-                {pendingImport.summary.drawerCount} drawer items, and{" "}
-                {pendingImport.summary.countdownsCount} countdowns.
+                {pendingImport.summary.drawerCount} drawer items,{" "}
+                {pendingImport.summary.countdownsCount} countdowns, and{" "}
+                {pendingImport.summary.moneyCount} money entries.
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -258,7 +358,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {isInstalled ? (
             <p className="text-xs text-[var(--text-muted)]">
-              Dear Me is running as an installed app.
+              Plan It Hella is running as an installed app.
             </p>
           ) : isInstallable ? (
             <button
@@ -271,7 +371,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className="w-full min-h-[44px] px-4 py-2 rounded-md font-bold text-sm flex items-center justify-center gap-2"
             >
               <Smartphone className="w-4 h-4" />
-              <span>Install Dear Me app</span>
+              <span>Install Plan It Hella app</span>
             </button>
           ) : isIOS ? (
             <div className="space-y-2">
@@ -293,11 +393,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           ) : (
             <p className="text-xs text-[var(--text-muted)]">
-              Use your browser&apos;s &ldquo;Install app&rdquo; or &ldquo;Add to Home Screen&rdquo; menu to install Dear Me for offline use.
+              Use your browser&apos;s &ldquo;Install app&rdquo; or &ldquo;Add to Home Screen&rdquo; menu to install Plan It Hella for offline use.
             </p>
           )}
         </section>
       </div>
     </div>
   );
-};
+});

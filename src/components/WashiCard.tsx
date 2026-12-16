@@ -16,7 +16,7 @@ const TAPE_COLORS = {
   lavender: "bg-[#cbb2ff]/90 text-[#0d0a14]",
 };
 
-export const WashiCard: React.FC<WashiCardProps> = ({
+export const WashiCard: React.FC<WashiCardProps> = React.memo(({
   title,
   subtitle,
   tapeColor = "pink",
@@ -38,7 +38,7 @@ export const WashiCard: React.FC<WashiCardProps> = ({
     >
       <div
         aria-hidden="true"
-        className={`washi-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 sm:w-32 h-6 ${TAPE_COLORS[tapeColor]} ${tiltClass} shadow-sm pointer-events-none`}
+        className={`washi-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 sm:w-32 h-6 ${TAPE_COLORS[tapeColor]} ${tiltClass} pointer-events-none`}
       />
       {(title || headerRight) && (
         <div className="flex items-start justify-between gap-3 mb-3">
@@ -58,4 +58,4 @@ export const WashiCard: React.FC<WashiCardProps> = ({
       {children}
     </section>
   );
-};
+});

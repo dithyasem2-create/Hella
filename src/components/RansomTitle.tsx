@@ -7,7 +7,7 @@ const FONT_FAMILIES = [
   "'Special Elite', monospace",
 ];
 
-// High-contrast tile pairs strictly from the Dear Me palette
+// High-contrast tile pairs strictly from the Plan It Hella palette
 const TILE_STYLES: Array<{ bg: string; fg: string; border?: string }> = [
   { bg: "#0d0a14", fg: "#fff7fc", border: "rgba(203, 178, 255, 0.35)" },
   { bg: "#ff4fa3", fg: "#0d0a14" },

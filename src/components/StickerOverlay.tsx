@@ -5,7 +5,6 @@ import {
   Plus,
   RotateCw,
   Trash2,
-  X,
 } from "lucide-react";
 import { PlacedSticker } from "../types";
 
@@ -14,93 +13,17 @@ export const MIN_STICKER_SIZE = 24;
 export const MAX_STICKER_SIZE = 220;
 const SIZE_STEP = 16;
 
-export const STICKER_EMOJIS = [
-  "🍒",
-  "🎀",
-  "✨",
-  "🦋",
-  "💜",
-  "🖤",
-  "🔮",
-  "💋",
-  "🌙",
-  "⭐",
-  "🎧",
-  "📸",
-  "🍓",
-  "💿",
-  "🕯️",
-  "🧷",
-  "💌",
-  "🪄",
-];
-
 function clampSize(val: number): number {
   return Math.max(MIN_STICKER_SIZE, Math.min(MAX_STICKER_SIZE, Math.round(val)));
 }
-
-interface StickerTrayProps {
-  open: boolean;
-  onClose: () => void;
-  onDropSticker: (emoji: string) => void;
-  stickerCount: number;
-}
-
-export const StickerTray: React.FC<StickerTrayProps> = memo(({
-  open,
-  onClose,
-  onDropSticker,
-  stickerCount,
-}) => {
-  if (!open) return null;
-
-  return (
-    <div
-      role="dialog"
-      aria-label="Sticker stash"
-      className="paper-card rounded-xl p-3 sm:p-4 mb-5 relative z-30"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h2 className="font-hand text-2xl font-bold leading-none">
-            sticker stash
-          </h2>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            tap to drop on this page · tap a placed sticker to resize, rotate, or delete ({stickerCount} on page)
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close sticker stash"
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md border border-[var(--border-paper)] bg-[var(--bg-paper-alt)]"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="flex flex-wrap gap-1.5">
-        {STICKER_EMOJIS.map((emoji) => (
-          <button
-            key={emoji}
-            type="button"
-            onClick={() => onDropSticker(emoji)}
-            aria-label={`Add ${emoji} sticker to page`}
-            className="min-h-[44px] min-w-[44px] rounded-lg bg-[var(--bg-paper-alt)] border border-[var(--border-paper)] text-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
-          >
-            {emoji}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-});
 
 interface StickerCanvasLayerProps {
   stickers: PlacedSticker[];
   containerRef: React.RefObject<HTMLDivElement | null>;
   onCommitStickers: (next: PlacedSticker[]) => void;
   onRemoveSticker: (id: string) => void;
+  selectedId?: string | null;
+  onSelectId?: (id: string | null) => void;
 }
 
 type ActiveGesture =
@@ -144,8 +67,22 @@ export const StickerCanvasLayer: React.FC<StickerCanvasLayerProps> = memo(({
   containerRef,
   onCommitStickers,
   onRemoveSticker,
+  selectedId: controlledSelectedId,
+  onSelectId,
 }) => {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const selectedId =
+    controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
+  const setSelectedId = (
+    next: string | null | ((prev: string | null) => string | null)
+  ) => {
+    const resolved = typeof next === "function" ? next(selectedId) : next;
+    if (onSelectId) {
+      onSelectId(resolved);
+    } else {
+      setInternalSelectedId(resolved);
+    }
+  };
   const [gesturingId, setGesturingId] = useState<string | null>(null);
 
   const stickerBoxRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -174,7 +111,11 @@ export const StickerCanvasLayer: React.FC<StickerCanvasLayerProps> = memo(({
     if (!selectedId) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && target.closest(`[data-sticker-id="${selectedId}"]`)) {
+      if (
+        target &&
+        (target.closest(`[data-sticker-id="${selectedId}"]`) ||
+          target.closest('[data-sticker-picker="true"]'))
+      ) {
         return;
       }
       setSelectedId(null);
@@ -525,6 +466,7 @@ export const StickerCanvasLayer: React.FC<StickerCanvasLayerProps> = memo(({
 
   return (
     <div
+      role="region"
       aria-label="Placed stickers"
       className="pointer-events-none absolute inset-0 z-20 overflow-visible"
     >
@@ -544,9 +486,9 @@ export const StickerCanvasLayer: React.FC<StickerCanvasLayerProps> = memo(({
             style={{
               left: `${sticker.x}%`,
               top: `${sticker.y}px`,
-              width: `${size}px`,
+              minWidth: `${size}px`,
               height: `${size}px`,
-              zIndex: isSelected ? 40 : 20,
+              zIndex: isSelected ? 35 : 20,
               willChange: isGesturing ? "transform" : "auto",
               transformOrigin: "center center",
             }}
@@ -589,9 +531,10 @@ export const StickerCanvasLayer: React.FC<StickerCanvasLayerProps> = memo(({
                   fontSize: `${Math.round(size * 0.78)}px`,
                   lineHeight: 1,
                   transform: `rotate(${sticker.rotation}deg)`,
-                  textShadow: "0 2px 6px rgba(13, 10, 20, 0.35)",
+                  textShadow: "0 1px 2px rgba(13, 10, 20, 0.28)",
+                  whiteSpace: "nowrap",
                 }}
-                className="pointer-events-none block"
+                className="font-emoji pointer-events-none block px-0.5"
               >
                 {sticker.emoji}
               </span>
