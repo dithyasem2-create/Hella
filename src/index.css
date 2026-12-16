@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  [data-theme="midnight"] {
+    --ink: #0d0a14;
+    --deep-purple: #4b1d8f;
+    --electric-purple: #7b3fe4;
+    --lavender: #cbb2ff;
+    --hot-pink: #ff4fa3;
+    --soft-pink: #ffc2dd;
+    --off-white: #fff7fc;
+
+    --bg-page: #0d0a14;
+    --grid-line: rgba(123, 63, 228, 0.18);
+    --bg-paper: #171126;
+    --bg-paper-alt: #211836;
+    --bg-binder: #120d1e;
+    --text-primary: #fff7fc;
+    --text-muted: #cbb2ff;
+    --border-paper: rgba(203, 178, 255, 0.25);
+    --accent-primary: #ff4fa3;
+    --accent-primary-ink: #0d0a14;
+    --accent-secondary: #cbb2ff;
+    --accent-secondary-ink: #0d0a14;
+    --input-bg: #100b1a;
+    --ruled-line: rgba(203, 178, 255, 0.2);
+    --paper-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  }
+
+  [data-theme="lilac"] {
+    --bg-page: #eadfff;
+    --grid-line: rgba(75, 29, 143, 0.12);
+    --bg-paper: #fff7fc;
+    --bg-paper-alt: #f5ecff;
+    --bg-binder: #dcc8ff;
+    --text-primary: #0d0a14;
+    --text-muted: #4b1d8f;
+    --border-paper: rgba(75, 29, 143, 0.22);
+    --accent-primary: #ff4fa3;
+    --accent-primary-ink: #0d0a14;
+    --accent-secondary: #7b3fe4;
+    --accent-secondary-ink: #fff7fc;
+    --input-bg: #ffffff;
+    --ruled-line: rgba(75, 29, 143, 0.18);
+    --paper-shadow: 0 3px 10px rgba(75, 29, 143, 0.1);
+  }
+
+  [data-theme="bubblegum"] {
+    --bg-page: #ffd1e6;
+    --grid-line: rgba(75, 29, 143, 0.11);
+    --bg-paper: #fff7fc;
+    --bg-paper-alt: #ffe6f2;
+    --bg-binder: #ffc2dd;
+    --text-primary: #0d0a14;
+    --text-muted: #4b1d8f;
+    --border-paper: rgba(75, 29, 143, 0.22);
+    --accent-primary: #7b3fe4;
+    --accent-primary-ink: #fff7fc;
+    --accent-secondary: #ff4fa3;
+    --accent-secondary-ink: #0d0a14;
+    --input-bg: #ffffff;
+    --ruled-line: rgba(123, 63, 228, 0.18);
+    --paper-shadow: 0 3px 10px rgba(75, 29, 143, 0.1);
+  }
+
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: "Special Elite", monospace;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    touch-action: pan-y;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: "Special Elite", monospace;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: pan-y;
+  }
+
+  .overflow-x-auto {
+    touch-action: pan-x pan-y;
+  }
+
+  input,
+  textarea,
+  select {
+    scroll-margin-top: 72px;
+    scroll-margin-bottom: 140px;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-hand {
+  font-family: "Caveat", cursive;
+}
+
+.font-typewriter {
+  font-family: "Special Elite", monospace;
+}
+
+.grid-paper {
+  background-color: var(--bg-page);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.paper-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  box-shadow: var(--paper-shadow);
+}
+
+.washi-tape {
+  position: relative;
+  clip-path: polygon(
+    2% 0%,
+    98% 2%,
+    100% 25%,
+    97% 50%,
+    100% 78%,
+    98% 100%,
+    2% 98%,
+    0% 74%,
+    3% 48%,
+    0% 22%
+  );
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.18) 0px,
+    rgba(255, 255, 255, 0.18) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+.sticky-note-pink {
+  background-color: #ff4fa3;
+  color: #0d0a14;
+  box-shadow: 0 10px 22px rgba(13, 10, 20, 0.3), 4px 4px 0 #4b1d8f;
+}
+
+.lined-paper {
+  background-color: var(--bg-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    var(--ruled-line) 31px,
+    var(--ruled-line) 32px
+  );
+  line-height: 32px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Dear Me",
+  "description": "A digital 2027 scrapbook planner and junk journal with themes, sticker stash, habit tracking, and AI planner chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
